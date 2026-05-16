@@ -1,0 +1,12 @@
+flask_messenger/
+├── app.py                     ← Updated with all messaging routes
+├── users.db                   ← Auto-created (now has messages table too)
+├── static/
+│   ├── css/style.css          ← Messenger UI appended
+│   ├── js/
+│   │   └── messenger.js       ← NEW — all chat logic
+│   └── uploads/               ← NEW — files stored here
+└── templates/
+    ├── login.html             ← Unchanged
+    ├── register.html          ← Unchanged
+    └── home.html              ← Fully replaced with messenger layout
