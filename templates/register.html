@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Create Account — Nexus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<div class="auth-page">
+
+  <!-- Left panel -->
+  <div class="auth-left">
+    <div class="brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">Nexus</span>
+    </div>
+    <h1 class="auth-headline">Create<br/>your<br/>account.</h1>
+    <p class="auth-sub">Join in seconds. No credit card needed.</p>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <div class="auth-card-header">
+        <h2>New Account</h2>
+        <p>Fill in the details below</p>
+      </div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="e.g. john_doe (min. 3 characters)"
+            required
+            minlength="3"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="e.g. john@example.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Minimum 6 characters"
+              required
+              minlength="6"
+            />
+            <button type="button" class="eye-btn" onclick="togglePassword('password', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <!-- Password strength bar -->
+          <div class="strength-bar-wrap">
+            <div class="strength-bar" id="strengthBar"></div>
+          </div>
+          <span class="strength-label" id="strengthLabel"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm">Confirm Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="confirm"
+              name="confirm"
+              placeholder="Repeat your password"
+              required
+              minlength="6"
+            />
+            <button type="button" class="eye-btn" onclick="togglePassword('confirm', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="match-label" id="matchLabel"></span>
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account</button>
+
+      </form>
+
+      <p class="auth-footer">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  input.type = input.type === "password" ? "text" : "password";
+  btn.classList.toggle("active");
+}
+
+// Password strength
+const pwInput = document.getElementById("password");
+const bar     = document.getElementById("strengthBar");
+const lbl     = document.getElementById("strengthLabel");
+const levels  = [
+  { color: "#ef4444", text: "Weak",      w: "25%" },
+  { color: "#f97316", text: "Fair",      w: "50%" },
+  { color: "#eab308", text: "Good",      w: "75%" },
+  { color: "#22c55e", text: "Strong",    w: "100%" },
+];
+
+pwInput.addEventListener("input", () => {
+  const v = pwInput.value;
+  let score = 0;
+  if (v.length >= 6)  score++;
+  if (v.length >= 10) score++;
+  if (/[A-Z]/.test(v) && /[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  if (v.length === 0) { bar.style.width = "0"; lbl.textContent = ""; return; }
+  const lvl = levels[Math.min(score, 3)];
+  bar.style.width      = lvl.w;
+  bar.style.background = lvl.color;
+  lbl.textContent      = lvl.text;
+  lbl.style.color      = lvl.color;
+});
+
+// Password match check
+const cnfInput = document.getElementById("confirm");
+const matchLbl = document.getElementById("matchLabel");
+function checkMatch() {
+  if (!cnfInput.value) { matchLbl.textContent = ""; return; }
+  if (pwInput.value === cnfInput.value) {
+    matchLbl.textContent = "✓ Passwords match";
+    matchLbl.style.color = "#22c55e";
+  } else {
+    matchLbl.textContent = "✗ Passwords do not match";
+    matchLbl.style.color = "#ef4444";
+  }
+}
+pwInput.addEventListener("input",  checkMatch);
+cnfInput.addEventListener("input", checkMatch);
+</script>
+
+</body>
+</html>

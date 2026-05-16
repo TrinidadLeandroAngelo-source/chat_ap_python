@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Nexus Messenger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="messenger-body">
+
+<div class="messenger-shell">
+
+  <!-- ── LEFT SIDEBAR ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- Brand + logout -->
+    <div class="sidebar-top">
+      <div class="brand-row">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">Nexus</span>
+      </div>
+      <div class="me-row">
+        <div class="avatar me-avatar">{{ session.username[0].upper() }}</div>
+        <span class="me-name">{{ session.username }}</span>
+        <a href="{{ url_for('logout') }}" class="logout-icon" title="Logout">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search people…" autocomplete="off"/>
+        <button class="search-clear" id="searchClear" style="display:none">✕</button>
+      </div>
+      <ul class="search-results" id="searchResults"></ul>
+    </div>
+
+    <!-- Conversations -->
+    <div class="section-label">Messages</div>
+    <ul class="conv-list" id="convList">
+      {% if conversations %}
+        {% for c in conversations %}
+        <li class="conv-item" data-uid="{{ c.id }}" data-name="{{ c.username }}">
+          <div class="avatar conv-avatar">{{ c.username[0].upper() }}</div>
+          <div class="conv-info">
+            <div class="conv-name-row">
+              <span class="conv-name">{{ c.username }}</span>
+              <span class="conv-time">{{ c.sent_at[11:16] if c.sent_at else '' }}</span>
+            </div>
+            <div class="conv-preview">
+              {% if c.last_file and not c.body %}📎 {{ c.last_file }}
+              {% elif c.body %}{{ c.body[:36] }}{% if c.body|length > 36 %}…{% endif %}
+              {% endif %}
+            </div>
+          </div>
+          {% if c.unread and c.unread > 0 %}
+          <div class="unread-badge">{{ c.unread }}</div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      {% else %}
+        <li class="conv-empty">No conversations yet.<br/>Search someone to start!</li>
+      {% endif %}
+    </ul>
+
+  </aside>
+
+  <!-- ── MAIN PANEL ───────────────────────────────────────────── -->
+  <main class="chat-main">
+
+    <!-- Empty state -->
+    <div class="chat-empty" id="chatEmpty">
+      <div class="empty-icon">💬</div>
+      <h3>Your Messages</h3>
+      <p>Search a user or click a conversation to start chatting.</p>
+    </div>
+
+    <!-- Active conversation -->
+    <div class="chat-view" id="chatView" style="display:none">
+
+      <!-- Header -->
+      <div class="chat-header">
+        <div class="avatar chat-avatar" id="chatAvatar">?</div>
+        <div class="chat-header-info">
+          <div class="chat-name" id="chatName">-</div>
+          <div class="chat-status">Active now</div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg-loading" id="msgLoading">Loading…</div>
+      </div>
+
+      <!-- Input bar -->
+      <div class="chat-input-bar">
+        <!-- File preview strip -->
+        <div class="file-preview" id="filePreview" style="display:none">
+          <span class="file-preview-name" id="filePreviewName"></span>
+          <button class="file-preview-remove" id="fileRemove">✕</button>
+        </div>
+
+        <div class="input-row">
+          <!-- Attach button -->
+          <label class="attach-btn" title="Attach file">
+            <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+            <input type="file" id="fileInput" style="display:none" accept=".png,.jpg,.jpeg,.gif,.pdf,.docx,.xlsx,.txt,.zip,.mp4,.mp3,.pptx,.csv"/>
+          </label>
+
+          <!-- Text -->
+          <textarea id="msgInput" placeholder="Type a message…" rows="1"></textarea>
+
+          <!-- Send -->
+          <button class="send-btn" id="sendBtn">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /chat-view -->
+
+  </main>
+
+</div><!-- /messenger-shell -->
+
+<script src="{{ url_for('static', filename='js/messenger.js') }}"></script>
+</body>
+</html>
